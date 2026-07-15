@@ -12,13 +12,55 @@
       <section class="section section-profile" id="home">
         <div class="shell">
           <article class="content-card profile-card">
-            <p class="eyebrow">Profile</p>
-            <h1>이주현</h1>
-            <ul class="profile-list">
-              <li>삼성전자 MX 입사 2017년</li>
-              <li>Multitasking 담당</li>
-              <li>Freeform, split, dex, vr 등등</li>
-            </ul>
+            <div class="profile-summary">
+              <p class="eyebrow">Profile</p>
+              <h1>이주현</h1>
+              <p class="profile-summary-text">삼성전자 MX에서 Multitasking을 담당합니다.</p>
+            </div>
+
+            <div class="profile-focus">
+              <div class="profile-focus-head">
+                <p class="eyebrow">Multitasking</p>
+                <p>
+                  화면 전환과 작업 흐름을 작게 나누어, 실제 사용 장면을
+                  중심으로 정리했습니다.
+                </p>
+              </div>
+
+              <div class="focus-grid">
+                <article class="focus-card">
+                  <img src="assets/freeform.svg" alt="Freeform illustration" />
+                  <div>
+                    <h2>Freeform</h2>
+                    <p>창을 자유롭게 배치해 빠르게 참고하고 비교하는 작업 흐름.</p>
+                  </div>
+                </article>
+
+                <article class="focus-card">
+                  <img src="assets/split-screen.svg" alt="Split screen illustration" />
+                  <div>
+                    <h2>Split screen</h2>
+                    <p>두 화면을 나란히 두고 읽기와 입력을 동시에 이어가는 방식.</p>
+                  </div>
+                </article>
+
+                <article class="focus-card">
+                  <img src="assets/dex.svg" alt="Dex illustration" />
+                  <div>
+                    <h2>Dex</h2>
+                    <p>큰 화면에서 앱과 문서를 정돈해 데스크톱처럼 쓰는 환경.</p>
+                  </div>
+                </article>
+
+                <article class="focus-card">
+                  <img src="assets/vr.svg" alt="VR illustration" />
+                  <div>
+                    <h2>VR</h2>
+                    <p>몰입형 인터페이스를 통해 새로운 조작 감각을 살피는 공간.</p>
+                  </div>
+                </article>
+              </div>
+            </div>
           </article>
         </div>
       </section>
@@ -53,7 +95,7 @@
                 </div>
               </div>
 
-              <div class="game-board-shell">
+              <div class="game-board-shell game-board-shell--snake">
                 <canvas
                   id="snake-canvas"
                   width="480"
@@ -63,12 +105,17 @@
                 ></canvas>
                 <div class="game-overlay" id="snake-overlay">
                   <p class="eyebrow">Controls</p>
-                  <p>
+                  <p data-overlay-copy>
                     Arrow keys or WASD. Touch buttons are below. Start begins
                     the game, Pause stops it, Restart resets it.
                   </p>
                 </div>
               </div>
+
+              <ul class="game-notes" aria-label="Snake color guide">
+                <li><strong>노란색</strong>은 먹이입니다.</li>
+                <li><strong>빨간색</strong>은 랜덤으로 움직이는 적입니다.</li>
+              </ul>
 
               <div class="game-actions" aria-label="Snake controls">
                 <button class="button button-primary" type="button" id="snake-start">
@@ -124,7 +171,7 @@
                 ></canvas>
                 <div class="game-overlay" id="dino-overlay">
                   <p class="eyebrow">Controls</p>
-                  <p>
+                  <p data-overlay-copy>
                     Space or ArrowUp jumps. Touch Jump starts the run and clears
                     obstacles. Restart resets the track after game over.
                   </p>

@@ -108,6 +108,7 @@ function createSnakeGame({
 
   const storageKey = "loop-snake-best";
   const boardSize = 24;
+  const overlayCopy = overlay.querySelector("[data-overlay-copy]");
   const directions = {
     up: { x: 0, y: -1 },
     down: { x: 0, y: 1 },
@@ -133,6 +134,7 @@ function createSnakeGame({
   let paused = false;
   let gameOver = false;
   let grow = 0;
+  let enemyMoveTick = 0;
   let timer = null;
   let cellSize = 20;
 
@@ -200,10 +202,13 @@ function createSnakeGame({
     timer = null;
     spawnFood();
     spawnEnemy();
+    enemyMoveTick = 0;
     updateHud("Ready");
     overlay.hidden = false;
-    overlay.querySelector("p:last-child").textContent =
-      "Arrow keys or WASD. Touch buttons are below. Start begins the game, Pause stops it, and Restart resets it.";
+    if (overlayCopy) {
+      overlayCopy.textContent =
+        "Arrow keys or WASD. Touch buttons are below. Start begins the game, Pause stops it, and Restart resets it.";
+    }
     draw();
   }
 
@@ -216,8 +221,9 @@ function createSnakeGame({
     setBest(score);
     updateHud(reason);
     overlay.hidden = false;
-    overlay.querySelector("p:last-child").textContent =
-      `${reason}. Press Restart to play again.`;
+    if (overlayCopy) {
+      overlayCopy.textContent = `${reason}. Press Restart to play again.`;
+    }
     pauseBtn.textContent = "Pause";
     draw();
   }
@@ -312,10 +318,15 @@ function createSnakeGame({
   function moveEnemy() {
     if (!enemy) return;
 
+    enemyMoveTick += 1;
+    if (enemyMoveTick % 3 !== 0) {
+      return;
+    }
+
     const options = Object.keys(directions).filter(
       (name) => name !== opposite[enemyDirection]
     );
-    if (Math.random() < 0.35) {
+    if (Math.random() < 0.18) {
       enemyDirection = options[Math.floor(Math.random() * options.length)];
     }
 
@@ -462,8 +473,9 @@ function createDinoGame({
 
   const storageKey = "loop-dino-best";
   const groundPadding = 36;
-  const jumpStrength = 980;
+  const jumpStrength = 1040;
   const gravity = 2400;
+  const overlayCopy = overlay.querySelector("[data-overlay-copy]");
 
   let score = 0;
   let best = Number(localStorage.getItem(storageKey) || 0);
@@ -525,14 +537,16 @@ function createDinoGame({
       onGround: true,
     };
     obstacles = [
-      { x: width + 220, width: 24, height: 46 },
-      { x: width + 420, width: 34, height: 36 },
+      { x: width + 280, width: 22, height: 42 },
+      { x: width + 560, width: 28, height: 34 },
     ];
     clearAnimation();
     updateHud("Ready");
     overlay.hidden = false;
-    overlay.querySelector("p:last-child").textContent =
-      "Space or ArrowUp jumps. Touch Jump starts the run. Restart resets the track.";
+    if (overlayCopy) {
+      overlayCopy.textContent =
+        "Space or ArrowUp jumps. Touch Jump starts the run. Restart resets the track.";
+    }
     draw();
   }
 
@@ -598,13 +612,13 @@ function createDinoGame({
     }
 
     obstacleTimer += deltaMs;
-    if (obstacleTimer > 1100) {
+    if (obstacleTimer > 1450) {
       obstacleTimer = 0;
       const widthSeed = 20 + Math.random() * 18;
-      const heightSeed = 28 + Math.random() * 28;
+      const heightSeed = 24 + Math.random() * 24;
       const lastObstacle = obstacles[obstacles.length - 1];
       obstacles.push({
-        x: Math.max(width + 40, lastObstacle.x + 180 + Math.random() * 140),
+        x: Math.max(width + 120, lastObstacle.x + 260 + Math.random() * 180),
         width: widthSeed,
         height: heightSeed,
       });

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-labelledby="title desc">
+  <title id="title">Dex illustration</title>
+  <desc id="desc">Desktop-style workspace with docked windows.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbfdff" />
+      <stop offset="100%" stop-color="#e9f4ff" />
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".95" />
+      <stop offset="100%" stop-color="#d9f2ff" stop-opacity=".7" />
+    </linearGradient>
+  </defs>
+  <rect width="240" height="160" rx="28" fill="url(#bg)"/>
+  <rect x="28" y="24" width="184" height="106" rx="22" fill="url(#screen)" stroke="#8fcfff" stroke-opacity=".46"/>
+  <rect x="42" y="40" width="78" height="56" rx="16" fill="#fefeff" fill-opacity=".88"/>
+  <rect x="132" y="40" width="64" height="24" rx="12" fill="#6cf0d1" fill-opacity=".78"/>
+  <rect x="132" y="72" width="64" height="24" rx="12" fill="#3bb7ff" fill-opacity=".78"/>
+  <rect x="42" y="104" width="154" height="10" rx="5" fill="#9ed8ff" fill-opacity=".8"/>
+  <rect x="86" y="132" width="68" height="8" rx="4" fill="#102033" fill-opacity=".2"/>
+</svg>
