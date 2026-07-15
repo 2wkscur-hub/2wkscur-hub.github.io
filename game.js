@@ -1,19 +1,113 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const canvas = document.getElementById("game-canvas");
-  const scoreValue = document.getElementById("score-value");
-  const highScoreValue = document.getElementById("high-score-value");
-  const gameStateValue = document.getElementById("game-state");
-  const overlay = document.getElementById("game-overlay");
-  const startBtn = document.getElementById("start-btn");
-  const pauseBtn = document.getElementById("pause-btn");
-  const restartBtn = document.getElementById("restart-btn");
-  const dpadButtons = document.querySelectorAll(".dpad-btn");
+  const activeState = { current: "snake" };
+  const setActiveGame = (name) => {
+    activeState.current = name;
+  };
 
-  if (!canvas || !scoreValue || !highScoreValue || !gameStateValue) return;
+  const snakeGame = createSnakeGame({
+    canvas: document.getElementById("snake-canvas"),
+    scoreValue: document.getElementById("snake-score"),
+    bestValue: document.getElementById("snake-best"),
+    stateValue: document.getElementById("snake-state"),
+    overlay: document.getElementById("snake-overlay"),
+    startBtn: document.getElementById("snake-start"),
+    pauseBtn: document.getElementById("snake-pause"),
+    restartBtn: document.getElementById("snake-restart"),
+    dpadButtons: document.querySelectorAll("[data-snake-direction]"),
+    onActivate: () => setActiveGame("snake"),
+  });
+
+  const dinoGame = createDinoGame({
+    canvas: document.getElementById("dino-canvas"),
+    scoreValue: document.getElementById("dino-score"),
+    bestValue: document.getElementById("dino-best"),
+    stateValue: document.getElementById("dino-state"),
+    overlay: document.getElementById("dino-overlay"),
+    startBtn: document.getElementById("dino-start"),
+    jumpBtn: document.getElementById("dino-jump"),
+    restartBtn: document.getElementById("dino-restart"),
+    onActivate: () => setActiveGame("dino"),
+  });
+
+  if (!snakeGame.ready || !dinoGame.ready) return;
+
+  const keyMap = {
+    ArrowUp: "up",
+    ArrowDown: "down",
+    ArrowLeft: "left",
+    ArrowRight: "right",
+    w: "up",
+    W: "up",
+    a: "left",
+    A: "left",
+    s: "down",
+    S: "down",
+    d: "right",
+    D: "right",
+  };
+
+  document.addEventListener("keydown", (event) => {
+    const snakeDirection = keyMap[event.key];
+    const isSpace = event.key === " " || event.code === "Space";
+    const isJump = isSpace || event.key === "ArrowUp";
+
+    if (activeState.current === "snake") {
+      if (snakeDirection) {
+        event.preventDefault();
+        snakeGame.startIfNeeded();
+        snakeGame.turn(snakeDirection);
+      } else if (isSpace) {
+        event.preventDefault();
+        snakeGame.togglePause();
+      }
+      return;
+    }
+
+    if (activeState.current === "dino" && isJump) {
+      event.preventDefault();
+      dinoGame.jump();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    snakeGame.resize();
+    dinoGame.resize();
+  });
+
+  snakeGame.resize();
+  dinoGame.resize();
+});
+
+function createSnakeGame({
+  canvas,
+  scoreValue,
+  bestValue,
+  stateValue,
+  overlay,
+  startBtn,
+  pauseBtn,
+  restartBtn,
+  dpadButtons,
+  onActivate,
+}) {
+  if (
+    !canvas ||
+    !scoreValue ||
+    !bestValue ||
+    !stateValue ||
+    !overlay ||
+    !startBtn ||
+    !pauseBtn ||
+    !restartBtn
+  ) {
+    return { ready: false };
+  }
 
   const context = canvas.getContext("2d");
+  if (!context) return { ready: false };
+
+  const storageKey = "loop-snake-best";
   const boardSize = 24;
-  const highScoreKey = "loop-snake-high-score";
   const directions = {
     up: { x: 0, y: -1 },
     down: { x: 0, y: 1 },
@@ -27,68 +121,68 @@ document.addEventListener("DOMContentLoaded", () => {
     right: "left",
   };
 
-  let snake;
-  let direction;
-  let queuedDirection;
-  let food;
-  let enemy;
-  let enemyDirection;
-  let score;
-  let highScore = Number(localStorage.getItem(highScoreKey) || 0);
+  let snake = [];
+  let direction = "right";
+  let queuedDirection = "right";
+  let food = null;
+  let enemy = null;
+  let enemyDirection = "left";
+  let score = 0;
+  let best = Number(localStorage.getItem(storageKey) || 0);
   let running = false;
   let paused = false;
   let gameOver = false;
-  let growth = 0;
+  let grow = 0;
   let timer = null;
   let cellSize = 20;
-  let drawScale = 1;
+
+  function setBest(nextScore) {
+    if (nextScore > best) {
+      best = nextScore;
+      localStorage.setItem(storageKey, String(best));
+    }
+  }
 
   function updateHud(stateText = "Ready") {
     scoreValue.textContent = String(score);
-    highScoreValue.textContent = String(highScore);
-    gameStateValue.textContent = stateText;
+    bestValue.textContent = String(best);
+    stateValue.textContent = stateText;
   }
 
-  function syncCanvasSize() {
-    const boardRect = canvas.getBoundingClientRect();
-    const size = Math.max(240, Math.floor(boardRect.width || 480));
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    const size = Math.max(280, Math.floor(rect.width || 720));
     const ratio = window.devicePixelRatio || 1;
     canvas.width = Math.floor(size * ratio);
     canvas.height = Math.floor(size * ratio);
-    canvas.style.width = "100%";
-    canvas.style.height = "100%";
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    drawScale = size / boardSize;
-    cellSize = drawScale;
+    cellSize = size / boardSize;
     draw();
   }
 
   function randomPoint(exclusions = []) {
+    const blocked = exclusions.filter(Boolean);
     let point;
     do {
       point = {
         x: Math.floor(Math.random() * boardSize),
         y: Math.floor(Math.random() * boardSize),
       };
-    } while (
-      exclusions.some((item) => item.x === point.x && item.y === point.y)
-    );
+    } while (blocked.some((item) => item.x === point.x && item.y === point.y));
     return point;
   }
 
   function spawnFood() {
-    const exclusions = [...snake, enemy];
-    food = randomPoint(exclusions);
+    food = randomPoint([...snake, enemy]);
   }
 
   function spawnEnemy() {
-    const exclusions = [...snake, food];
-    enemy = randomPoint(exclusions);
+    enemy = randomPoint([...snake, food]);
     const options = Object.keys(directions);
     enemyDirection = options[Math.floor(Math.random() * options.length)];
   }
 
-  function resetState() {
+  function reset() {
     const center = Math.floor(boardSize / 2);
     snake = [
       { x: center, y: center },
@@ -98,79 +192,81 @@ document.addEventListener("DOMContentLoaded", () => {
     direction = "right";
     queuedDirection = "right";
     score = 0;
-    growth = 0;
+    grow = 0;
     running = false;
     paused = false;
     gameOver = false;
+    clearInterval(timer);
+    timer = null;
     spawnFood();
     spawnEnemy();
     updateHud("Ready");
     overlay.hidden = false;
+    overlay.querySelector("p:last-child").textContent =
+      "Arrow keys or WASD. Touch buttons are below. Start begins the game, Pause stops it, and Restart resets it.";
     draw();
   }
 
-  function setHighScore(nextScore) {
-    if (nextScore > highScore) {
-      highScore = nextScore;
-      localStorage.setItem(highScoreKey, String(highScore));
-    }
-  }
-
-  function endGame(reason = "Game over") {
+  function endGame(reason) {
     running = false;
     paused = false;
     gameOver = true;
     clearInterval(timer);
     timer = null;
-    setHighScore(score);
+    setBest(score);
     updateHud(reason);
-    pauseBtn.textContent = "Pause";
     overlay.hidden = false;
     overlay.querySelector("p:last-child").textContent =
       `${reason}. Press Restart to play again.`;
+    pauseBtn.textContent = "Pause";
     draw();
   }
 
   function startLoop() {
-    if (timer) {
-      clearInterval(timer);
-    }
+    clearInterval(timer);
     timer = setInterval(step, 135);
   }
 
   function startGame() {
-    resetState();
+    onActivate();
+    reset();
     running = true;
     paused = false;
     gameOver = false;
-    pauseBtn.textContent = "Pause";
     updateHud("Running");
     overlay.hidden = true;
+    pauseBtn.textContent = "Pause";
     startLoop();
   }
 
-  function pauseGame() {
-    if (gameOver) return;
-    if (!running) {
-      return;
+  function startIfNeeded() {
+    if (!running && !gameOver) {
+      startGame();
     }
+  }
+
+  function togglePause() {
+    if (!running || gameOver) return;
     paused = !paused;
-    updateHud(paused ? "Paused" : "Running");
-    pauseBtn.textContent = paused ? "Resume" : "Pause";
     overlay.hidden = !paused;
+    stateValue.textContent = paused ? "Paused" : "Running";
+    pauseBtn.textContent = paused ? "Resume" : "Pause";
     overlay.querySelector("p:last-child").textContent = paused
       ? "Game paused. Press Resume to continue."
-      : "Arrow keys or WASD. Mobile buttons are below. Press Start to begin, Pause to stop the loop, and Restart after game over.";
+      : "Arrow keys or WASD. Touch buttons are below. Start begins the game, Pause stops it, and Restart resets it.";
   }
 
   function restartGame() {
-    pauseBtn.textContent = "Pause";
     startGame();
   }
 
-  function applyDirection(nextDirection) {
+  function turn(nextDirection) {
+    onActivate();
     if (!directions[nextDirection]) return;
     if (nextDirection === opposite[direction] && snake.length > 1) return;
+    if (!running && !gameOver) {
+      startGame();
+    }
     queuedDirection = nextDirection;
   }
 
@@ -192,7 +288,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const body = growth > 0 ? snake : snake.slice(0, -1);
+    const body = grow > 0 ? snake : snake.slice(0, -1);
     if (body.some((segment) => segment.x === head.x && segment.y === head.y)) {
       endGame("Crashed into self");
       return;
@@ -200,14 +296,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     snake.unshift(head);
 
-    if (head.x === food.x && head.y === food.y) {
+    if (food && head.x === food.x && head.y === food.y) {
       score += 1;
-      growth += 1;
-      setHighScore(score);
-      updateHud(running ? "Running" : "Ready");
+      grow += 1;
+      setBest(score);
       spawnFood();
-    } else if (growth > 0) {
-      growth -= 1;
+      updateHud("Running");
+    } else if (grow > 0) {
+      grow -= 1;
     } else {
       snake.pop();
     }
@@ -215,10 +311,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function moveEnemy() {
     if (!enemy) return;
+
     const options = Object.keys(directions).filter(
       (name) => name !== opposite[enemyDirection]
     );
-    if (Math.random() < 0.4) {
+    if (Math.random() < 0.35) {
       enemyDirection = options[Math.floor(Math.random() * options.length)];
     }
 
@@ -230,17 +327,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (nextEnemy.x < 0 || nextEnemy.x >= boardSize) {
       enemyDirection = enemyDirection === "left" ? "right" : "left";
-      nextEnemy.x = enemy.x + directions[enemyDirection].x;
     }
 
     if (nextEnemy.y < 0 || nextEnemy.y >= boardSize) {
       enemyDirection = enemyDirection === "up" ? "down" : "up";
-      nextEnemy.y = enemy.y + directions[enemyDirection].y;
     }
 
+    const nextVector = directions[enemyDirection];
     enemy = {
-      x: Math.max(0, Math.min(boardSize - 1, nextEnemy.x)),
-      y: Math.max(0, Math.min(boardSize - 1, nextEnemy.y)),
+      x: Math.max(0, Math.min(boardSize - 1, enemy.x + nextVector.x)),
+      y: Math.max(0, Math.min(boardSize - 1, enemy.y + nextVector.y)),
     };
   }
 
@@ -262,29 +358,32 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function drawGrid() {
-    context.fillStyle = "#07100a";
-    context.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-    context.strokeStyle = "rgba(115, 255, 145, 0.06)";
+    const width = canvas.width / (window.devicePixelRatio || 1);
+    const height = canvas.height / (window.devicePixelRatio || 1);
+    context.fillStyle = "#f8fcff";
+    context.fillRect(0, 0, width, height);
+    context.strokeStyle = "rgba(59, 183, 255, 0.08)";
     context.lineWidth = 1;
+
     for (let i = 1; i < boardSize; i += 1) {
       const pos = i * cellSize;
       context.beginPath();
       context.moveTo(pos, 0);
-      context.lineTo(pos, canvas.clientHeight);
+      context.lineTo(pos, height);
       context.stroke();
       context.beginPath();
       context.moveTo(0, pos);
-      context.lineTo(canvas.clientWidth, pos);
+      context.lineTo(width, pos);
       context.stroke();
     }
   }
 
   function drawCell(x, y, color, radius = 6) {
-    context.fillStyle = color;
     const size = cellSize - 4;
     const px = x * cellSize + 2;
     const py = y * cellSize + 2;
     const r = Math.min(radius, size / 2);
+    context.fillStyle = color;
     context.beginPath();
     context.moveTo(px + r, py);
     context.arcTo(px + size, py, px + size, py + size, r);
@@ -296,77 +395,344 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function draw() {
-    if (!context) return;
+    if (!context || !snake.length || !food || !enemy) return;
     drawGrid();
-
     drawCell(food.x, food.y, "#ffd66d", 8);
     drawCell(enemy.x, enemy.y, "#ff6363", 10);
-
     snake.forEach((segment, index) => {
       const color = index === 0 ? "#b5ffd0" : "#42db78";
       drawCell(segment.x, segment.y, color, index === 0 ? 9 : 7);
     });
-
-    context.fillStyle = "rgba(255,255,255,0.8)";
-    context.font = "600 14px ui-monospace, SFMono-Regular, monospace";
-    context.fillText("Matrix Snake", 14, 22);
   }
 
-  function handleDirectionInput(value) {
-    if (!running && !gameOver) {
-      startGame();
-    }
-    applyDirection(value);
+  function setActive() {
+    onActivate();
   }
 
-  document.addEventListener("keydown", (event) => {
-    const keyMap = {
-      ArrowUp: "up",
-      ArrowDown: "down",
-      ArrowLeft: "left",
-      ArrowRight: "right",
-      w: "up",
-      W: "up",
-      a: "left",
-      A: "left",
-      s: "down",
-      S: "down",
-      d: "right",
-      D: "right",
-    };
-
-    if (event.key === " " || event.code === "Space") {
-      event.preventDefault();
-      pauseGame();
-      return;
-    }
-
-    const nextDirection = keyMap[event.key];
-    if (nextDirection) {
-      event.preventDefault();
-      handleDirectionInput(nextDirection);
-    }
-  });
-
+  canvas.addEventListener("pointerdown", setActive);
   startBtn.addEventListener("click", startGame);
-  pauseBtn.addEventListener("click", pauseGame);
+  pauseBtn.addEventListener("click", togglePause);
   restartBtn.addEventListener("click", restartGame);
-
   dpadButtons.forEach((button) => {
     button.addEventListener("click", () => {
-      handleDirectionInput(button.dataset.direction);
+      setActive();
+      turn(button.dataset.snakeDirection);
     });
   });
 
-  window.addEventListener("resize", () => {
-    syncCanvasSize();
-  });
+  updateHud("Ready");
+  bestValue.textContent = String(best);
+  reset();
 
-  overlay.querySelector("p:last-child").textContent =
-    "Arrow keys or WASD. Mobile buttons are below. Press Start to begin, Pause to stop the loop, and Restart after game over.";
+  return {
+    ready: true,
+    resize,
+    startIfNeeded,
+    turn,
+    togglePause,
+  };
+}
 
-  pauseBtn.textContent = "Pause";
-  highScoreValue.textContent = String(highScore);
-  resetState();
-  syncCanvasSize();
-});
+function createDinoGame({
+  canvas,
+  scoreValue,
+  bestValue,
+  stateValue,
+  overlay,
+  startBtn,
+  jumpBtn,
+  restartBtn,
+  onActivate,
+}) {
+  if (
+    !canvas ||
+    !scoreValue ||
+    !bestValue ||
+    !stateValue ||
+    !overlay ||
+    !startBtn ||
+    !jumpBtn ||
+    !restartBtn
+  ) {
+    return { ready: false };
+  }
+
+  const context = canvas.getContext("2d");
+  if (!context) return { ready: false };
+
+  const storageKey = "loop-dino-best";
+  const groundPadding = 36;
+  const jumpStrength = 980;
+  const gravity = 2400;
+
+  let score = 0;
+  let best = Number(localStorage.getItem(storageKey) || 0);
+  let running = false;
+  let gameOver = false;
+  let paused = false;
+  let rafId = null;
+  let lastTime = 0;
+  let width = 960;
+  let height = 320;
+  let groundY = 0;
+  let dino = null;
+  let obstacles = [];
+  let speed = 320;
+  let obstacleTimer = 0;
+
+  function updateHud(stateText = "Ready") {
+    scoreValue.textContent = String(Math.floor(score));
+    bestValue.textContent = String(Math.floor(best));
+    stateValue.textContent = stateText;
+  }
+
+  function setBest(nextScore) {
+    if (nextScore > best) {
+      best = nextScore;
+      localStorage.setItem(storageKey, String(best));
+    }
+  }
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    width = Math.max(480, Math.floor(rect.width || 960));
+    height = Math.max(180, Math.floor(width / 3));
+    canvas.width = Math.floor(width * (window.devicePixelRatio || 1));
+    canvas.height = Math.floor(height * (window.devicePixelRatio || 1));
+    context.setTransform(window.devicePixelRatio || 1, 0, 0, window.devicePixelRatio || 1, 0, 0);
+    groundY = height - groundPadding;
+    if (dino && !running) {
+      dino.y = groundY;
+      dino.onGround = true;
+    }
+    draw();
+  }
+
+  function reset() {
+    score = 0;
+    running = false;
+    gameOver = false;
+    paused = false;
+    lastTime = 0;
+    obstacleTimer = 0;
+    speed = 320;
+    dino = {
+      x: 80,
+      y: groundY,
+      width: 42,
+      height: 54,
+      vy: 0,
+      onGround: true,
+    };
+    obstacles = [
+      { x: width + 220, width: 24, height: 46 },
+      { x: width + 420, width: 34, height: 36 },
+    ];
+    clearAnimation();
+    updateHud("Ready");
+    overlay.hidden = false;
+    overlay.querySelector("p:last-child").textContent =
+      "Space or ArrowUp jumps. Touch Jump starts the run. Restart resets the track.";
+    draw();
+  }
+
+  function clearAnimation() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function startGame() {
+    onActivate();
+    reset();
+    running = true;
+    gameOver = false;
+    overlay.hidden = true;
+    updateHud("Running");
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function jump() {
+    onActivate();
+    if (!running || gameOver) {
+      startGame();
+    }
+    if (dino.onGround) {
+      dino.vy = -jumpStrength;
+      dino.onGround = false;
+    }
+  }
+
+  function restartGame() {
+    startGame();
+  }
+
+  function endGame(reason) {
+    running = false;
+    gameOver = true;
+    paused = false;
+    setBest(Math.floor(score));
+    updateHud(reason);
+    overlay.hidden = false;
+    overlay.querySelector("p:last-child").textContent =
+      `${reason}. Press Restart to try again.`;
+    draw();
+    clearAnimation();
+  }
+
+  function update(deltaMs) {
+    if (!dino) return;
+    const delta = deltaMs / 1000;
+    speed += delta * 8;
+    score += delta * 15;
+    setBest(Math.floor(score));
+
+    dino.vy += gravity * delta;
+    dino.y += dino.vy * delta;
+
+    if (dino.y >= groundY) {
+      dino.y = groundY;
+      dino.vy = 0;
+      dino.onGround = true;
+    }
+
+    obstacleTimer += deltaMs;
+    if (obstacleTimer > 1100) {
+      obstacleTimer = 0;
+      const widthSeed = 20 + Math.random() * 18;
+      const heightSeed = 28 + Math.random() * 28;
+      const lastObstacle = obstacles[obstacles.length - 1];
+      obstacles.push({
+        x: Math.max(width + 40, lastObstacle.x + 180 + Math.random() * 140),
+        width: widthSeed,
+        height: heightSeed,
+      });
+    }
+
+    obstacles = obstacles.filter((obstacle) => obstacle.x + obstacle.width > -20);
+    obstacles.forEach((obstacle) => {
+      obstacle.x -= speed * delta;
+    });
+
+    if (obstacles[0] && obstacles[0].x + obstacles[0].width < 0) {
+      obstacles.shift();
+    }
+
+    if (checkCollision()) {
+      endGame("Hit obstacle");
+      return;
+    }
+
+    updateHud("Running");
+  }
+
+  function checkCollision() {
+    const playerLeft = dino.x;
+    const playerRight = dino.x + dino.width;
+    const playerTop = dino.y - dino.height;
+    const playerBottom = dino.y;
+
+    return obstacles.some((obstacle) => {
+      const obstacleLeft = obstacle.x;
+      const obstacleRight = obstacle.x + obstacle.width;
+      const obstacleTop = groundY - obstacle.height;
+      const obstacleBottom = groundY;
+      return !(
+        playerRight < obstacleLeft ||
+        playerLeft > obstacleRight ||
+        playerBottom < obstacleTop ||
+        playerTop > obstacleBottom
+      );
+    });
+  }
+
+  function drawCloud(x, y, scale) {
+    context.fillStyle = "rgba(59, 183, 255, 0.14)";
+    context.beginPath();
+    context.ellipse(x, y, 16 * scale, 10 * scale, 0, 0, Math.PI * 2);
+    context.ellipse(x + 18 * scale, y - 4 * scale, 20 * scale, 13 * scale, 0, 0, Math.PI * 2);
+    context.ellipse(x + 40 * scale, y, 15 * scale, 10 * scale, 0, 0, Math.PI * 2);
+    context.fill();
+  }
+
+  function draw() {
+    const dpr = window.devicePixelRatio || 1;
+    const renderWidth = canvas.width / dpr;
+    const renderHeight = canvas.height / dpr;
+
+    context.fillStyle = "#f8fcff";
+    context.fillRect(0, 0, renderWidth, renderHeight);
+
+    context.strokeStyle = "rgba(83, 101, 120, 0.18)";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(0, groundY + 1);
+    context.lineTo(width, groundY + 1);
+    context.stroke();
+
+    drawCloud(120, 70, 1);
+    drawCloud(390, 95, 0.8);
+    drawCloud(width - 160, 75, 1.1);
+
+    context.fillStyle = "#102033";
+    context.fillRect(18, 18, 92, 2);
+    context.fillText("Chrome Dino", 18, 14);
+
+    context.fillStyle = "#3bb7ff";
+    context.fillRect(12, 20, 56, 6);
+
+    obstacles.forEach((obstacle) => {
+      const top = groundY - obstacle.height;
+      context.fillStyle = "#5b6d82";
+      context.fillRect(obstacle.x, top, obstacle.width, obstacle.height);
+      context.fillStyle = "#7f93a8";
+      context.fillRect(obstacle.x + 3, top + 4, Math.max(4, obstacle.width - 6), 4);
+    });
+
+    context.fillStyle = "#102033";
+    context.fillRect(dino.x, dino.y - dino.height, dino.width, dino.height);
+    context.fillStyle = "#f8fcff";
+    context.fillRect(dino.x + 8, dino.y - dino.height + 8, 6, 6);
+    context.fillRect(dino.x + 25, dino.y - dino.height + 12, 5, 5);
+    context.fillStyle = "#6cf0d1";
+    context.fillRect(dino.x + 12, dino.y - 8, 20, 8);
+
+    context.fillStyle = "rgba(16, 32, 51, 0.9)";
+    context.font = "600 16px ui-monospace, SFMono-Regular, monospace";
+    context.fillText(`Score ${Math.floor(score)}`, width - 140, 26);
+  }
+
+  function loop(timestamp) {
+    if (!running) return;
+    if (!lastTime) {
+      lastTime = timestamp;
+    }
+    const delta = Math.min(32, timestamp - lastTime);
+    lastTime = timestamp;
+    if (!paused && !gameOver) {
+      update(delta);
+    }
+    draw();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function setActive() {
+    onActivate();
+  }
+
+  canvas.addEventListener("pointerdown", setActive);
+  startBtn.addEventListener("click", startGame);
+  jumpBtn.addEventListener("click", jump);
+  restartBtn.addEventListener("click", restartGame);
+
+  updateHud("Ready");
+  bestValue.textContent = String(Math.floor(best));
+  reset();
+
+  return {
+    ready: true,
+    resize,
+    jump,
+  };
+}

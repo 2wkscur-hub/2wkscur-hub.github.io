@@ -1,188 +1,25 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="A dark, responsive professional portfolio with a playable snake game."
-    />
-    <title>Loop Portfolio</title>
+    <title>Loop</title>
     <link rel="stylesheet" href="styles.css" />
-    <script src="script.js" defer></script>
     <script src="game.js" defer></script>
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-
-    <header class="site-header">
-      <div class="shell header-inner">
-        <a class="brand" href="#home" aria-label="Loop Portfolio home">
-          <span class="brand-mark">[ ]</span>
-          <span class="brand-text">
-            <span class="brand-title">Loop Portfolio</span>
-            <span class="brand-subtitle">static, responsive, playable</span>
-          </span>
-        </a>
-
-        <button
-          class="menu-toggle"
-          type="button"
-          aria-expanded="false"
-          aria-controls="site-nav"
-        >
-          Menu
-        </button>
-
-        <nav class="site-nav" id="site-nav" aria-label="Primary">
-          <a href="#home">Home</a>
-          <a href="#about">About</a>
-          <a href="#experience">Experience</a>
-          <a href="#projects">Projects</a>
-          <a href="#research">Research</a>
-          <a href="#games">Games</a>
-          <a href="#contact">Contact</a>
-        </nav>
-      </div>
-    </header>
-
     <main id="main">
-      <section class="hero section" id="home">
-        <div class="shell hero-grid">
-          <div class="hero-copy">
-            <p class="eyebrow">Professional web presence</p>
-            <h1>Dark, responsive, and ready for a playable Games zone.</h1>
-            <p class="lead">
-              This site is built with static HTML, CSS, and JavaScript only. The
-              profile content remains conservative until a CV is verified, while
-              the Games menu now leads to a real snake game area.
-            </p>
-            <div class="hero-actions">
-              <a class="button button-primary" href="#games">Play Games</a>
-              <a class="button button-secondary" href="#about">Explore Profile</a>
-            </div>
-          </div>
-
-          <aside class="hero-panel" aria-label="Site status">
-            <p class="panel-label">Status</p>
-            <ul class="status-list">
-              <li>Responsive navigation with a mobile drawer</li>
-              <li>Snake game with keyboard and touch controls</li>
-              <li>Random-moving enemy, score, pause, restart, and high score</li>
+      <section class="section section-profile" id="home">
+        <div class="shell">
+          <article class="content-card profile-card">
+            <p class="eyebrow">Profile</p>
+            <h1>이주현</h1>
+            <ul class="profile-list">
+              <li>삼성전자 MX 입사 2017년</li>
+              <li>Multitasking 담당</li>
+              <li>Freeform, split, dex, vr 등등</li>
             </ul>
-          </aside>
-        </div>
-      </section>
-
-      <section class="section" id="about">
-        <div class="shell">
-          <div class="section-heading">
-            <p class="eyebrow">About</p>
-            <h2>Profile summary</h2>
-          </div>
-          <div class="content-card split-card">
-            <div>
-              <h3>Working summary</h3>
-              <p>
-                [사람 확인 필요] This section is reserved for a verified
-                professional summary, personal statement, and role focus once
-                the profile source material is available.
-              </p>
-            </div>
-            <div>
-              <h3>Priority focus</h3>
-              <p>
-                Static front-end delivery, responsive interface systems, and
-                approachable interactive features that can ship safely on GitHub
-                Pages.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="experience">
-        <div class="shell">
-          <div class="section-heading">
-            <p class="eyebrow">Experience</p>
-            <h2>Experience snapshot</h2>
-          </div>
-          <div class="card-grid">
-            <article class="content-card">
-              <h3>Role history</h3>
-              <p>[사람 확인 필요] Verified career history will be placed here.</p>
-            </article>
-            <article class="content-card">
-              <h3>Impact</h3>
-              <p>[사람 확인 필요] Measurable achievements are pending review.</p>
-            </article>
-            <article class="content-card">
-              <h3>Tooling</h3>
-              <p>
-                HTML, CSS, JavaScript, accessibility, and deployment hygiene.
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="projects">
-        <div class="shell">
-          <div class="section-heading">
-            <p class="eyebrow">Projects</p>
-            <h2>Selected work</h2>
-          </div>
-          <div class="project-grid">
-            <article class="content-card project-card">
-              <div class="project-kicker">Project 01</div>
-              <h3>[사람 확인 필요]</h3>
-              <p>
-                Add the strongest verified project first, then follow with
-                supporting details and links.
-              </p>
-            </article>
-            <article class="content-card project-card">
-              <div class="project-kicker">Project 02</div>
-              <h3>[사람 확인 필요]</h3>
-              <p>
-                Keep the story concise, measurable, and aligned with the actual
-                CV once it is provided.
-              </p>
-            </article>
-            <article class="content-card project-card">
-              <div class="project-kicker">Project 03</div>
-              <h3>Interactive portfolio shell</h3>
-              <p>
-                A static, accessible scaffold that prepares the Games section
-                and mobile navigation.
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="research">
-        <div class="shell">
-          <div class="section-heading">
-            <p class="eyebrow">Research</p>
-            <h2>Research and learning</h2>
-          </div>
-          <div class="content-card split-card">
-            <div>
-              <h3>Current direction</h3>
-              <p>
-                [사람 확인 필요] Verified research topics can be listed here if
-                the CV includes them.
-              </p>
-            </div>
-            <div>
-              <h3>Learning pattern</h3>
-              <p>
-                This loop favors small, testable changes, strong structure, and
-                low-risk deployment on GitHub Pages.
-              </p>
-            </div>
-          </div>
+          </article>
         </div>
       </section>
 
@@ -190,122 +27,125 @@
         <div class="shell">
           <div class="section-heading">
             <p class="eyebrow">Games</p>
-            <h2>Snake arena</h2>
+            <h2>Snake and Dino</h2>
           </div>
 
-          <div class="game-layout content-card">
-            <div class="game-status-row">
-              <div>
-                <span class="panel-label">Score</span>
-                <strong id="score-value">0</strong>
+          <div class="games-stack">
+            <article class="content-card game-layout game-snake">
+              <div class="game-heading-row">
+                <div>
+                  <p class="eyebrow">Snake</p>
+                  <h3>Random enemy snake</h3>
+                </div>
+                <div class="game-meta">
+                  <div>
+                    <span class="panel-label">Score</span>
+                    <strong id="snake-score">0</strong>
+                  </div>
+                  <div>
+                    <span class="panel-label">Best</span>
+                    <strong id="snake-best">0</strong>
+                  </div>
+                  <div>
+                    <span class="panel-label">State</span>
+                    <strong id="snake-state">Ready</strong>
+                  </div>
+                </div>
               </div>
-              <div>
-                <span class="panel-label">High score</span>
-                <strong id="high-score-value">0</strong>
-              </div>
-              <div>
-                <span class="panel-label">State</span>
-                <strong id="game-state">Ready</strong>
-              </div>
-            </div>
 
-            <div class="game-board-shell">
-              <canvas
-                id="game-canvas"
-                width="480"
-                height="480"
-                aria-label="Snake game board"
-                role="img"
-              ></canvas>
-              <div class="game-overlay" id="game-overlay">
-                <p class="eyebrow">Controls</p>
-                <p>
-                  Arrow keys or WASD. Mobile buttons are below. Press Start to
-                  begin, Pause to stop the loop, and Restart after game over.
-                </p>
+              <div class="game-board-shell">
+                <canvas
+                  id="snake-canvas"
+                  width="480"
+                  height="480"
+                  aria-label="Snake game board"
+                  role="img"
+                ></canvas>
+                <div class="game-overlay" id="snake-overlay">
+                  <p class="eyebrow">Controls</p>
+                  <p>
+                    Arrow keys or WASD. Touch buttons are below. Start begins
+                    the game, Pause stops it, Restart resets it.
+                  </p>
+                </div>
               </div>
-            </div>
 
-            <div class="game-actions" aria-label="Game controls">
-              <button class="button button-primary" type="button" id="start-btn">
-                Start
-              </button>
-              <button class="button button-secondary" type="button" id="pause-btn">
-                Pause
-              </button>
-              <button class="button button-secondary" type="button" id="restart-btn">
-                Restart
-              </button>
-            </div>
-
-            <div class="dpad" aria-label="Mobile controls">
-              <span></span>
-              <button class="dpad-btn" type="button" data-direction="up">
-                Up
-              </button>
-              <span></span>
-              <button class="dpad-btn" type="button" data-direction="left">
-                Left
-              </button>
-              <button class="dpad-btn" type="button" data-direction="down">
-                Down
-              </button>
-              <button class="dpad-btn" type="button" data-direction="right">
-                Right
-              </button>
-            </div>
-
-            <div class="game-help">
-              <div class="content-card compact-card">
-                <h3>Rules</h3>
-                <ul>
-                  <li>Eat food to grow and increase score.</li>
-                  <li>Avoid walls, yourself, and the random-moving enemy.</li>
-                  <li>Reverse direction is blocked to prevent instant crashes.</li>
-                </ul>
+              <div class="game-actions" aria-label="Snake controls">
+                <button class="button button-primary" type="button" id="snake-start">
+                  Start
+                </button>
+                <button class="button button-secondary" type="button" id="snake-pause">
+                  Pause
+                </button>
+                <button class="button button-secondary" type="button" id="snake-restart">
+                  Restart
+                </button>
               </div>
-              <div class="content-card compact-card">
-                <h3>Planned enemy behavior</h3>
-                <p>
-                  The enemy moves randomly around the board and ends the run on
-                  contact.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      <section class="section" id="contact">
-        <div class="shell">
-          <div class="section-heading">
-            <p class="eyebrow">Contact</p>
-            <h2>Verified contact channels pending</h2>
-          </div>
-          <div class="card-grid">
-            <article class="content-card">
-              <h3>Email</h3>
-              <p>[사람 확인 필요]</p>
+              <div class="dpad" aria-label="Snake mobile controls">
+                <span></span>
+                <button class="dpad-btn" type="button" data-snake-direction="up">Up</button>
+                <span></span>
+                <button class="dpad-btn" type="button" data-snake-direction="left">Left</button>
+                <button class="dpad-btn" type="button" data-snake-direction="down">Down</button>
+                <button class="dpad-btn" type="button" data-snake-direction="right">Right</button>
+              </div>
             </article>
-            <article class="content-card">
-              <h3>LinkedIn</h3>
-              <p>[사람 확인 필요]</p>
-            </article>
-            <article class="content-card">
-              <h3>GitHub</h3>
-              <p>[사람 확인 필요]</p>
+
+            <article class="content-card game-layout game-dino">
+              <div class="game-heading-row">
+                <div>
+                  <p class="eyebrow">Chrome Dino</p>
+                  <h3>Space jump runner</h3>
+                </div>
+                <div class="game-meta">
+                  <div>
+                    <span class="panel-label">Score</span>
+                    <strong id="dino-score">0</strong>
+                  </div>
+                  <div>
+                    <span class="panel-label">Best</span>
+                    <strong id="dino-best">0</strong>
+                  </div>
+                  <div>
+                    <span class="panel-label">State</span>
+                    <strong id="dino-state">Ready</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="game-board-shell game-board-shell--dino">
+                <canvas
+                  id="dino-canvas"
+                  width="960"
+                  height="320"
+                  aria-label="Chrome Dino game board"
+                  role="img"
+                ></canvas>
+                <div class="game-overlay" id="dino-overlay">
+                  <p class="eyebrow">Controls</p>
+                  <p>
+                    Space or ArrowUp jumps. Touch Jump starts the run and clears
+                    obstacles. Restart resets the track after game over.
+                  </p>
+                </div>
+              </div>
+
+              <div class="game-actions" aria-label="Dino controls">
+                <button class="button button-primary" type="button" id="dino-start">
+                  Start
+                </button>
+                <button class="button button-secondary" type="button" id="dino-jump">
+                  Jump
+                </button>
+                <button class="button button-secondary" type="button" id="dino-restart">
+                  Restart
+                </button>
+              </div>
             </article>
           </div>
         </div>
       </section>
     </main>
-
-    <footer class="site-footer">
-      <div class="shell footer-inner">
-        <p>Loop Portfolio</p>
-        <p>Static HTML, CSS, and JavaScript on GitHub Pages.</p>
-        <p>&copy; <span data-year></span></p>
-      </div>
-    </footer>
   </body>
 </html>
