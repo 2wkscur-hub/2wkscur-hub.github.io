@@ -1,25 +1,31 @@
-const menuToggle = document.querySelector(".menu-toggle");
-const siteNav = document.querySelector(".site-nav");
-const navLinks = document.querySelectorAll(".site-nav a");
+document.addEventListener("DOMContentLoaded", () => {
+  const menuToggle = document.querySelector(".menu-toggle");
+  const siteNav = document.querySelector(".site-nav");
+  const navLinks = document.querySelectorAll(".site-nav a");
+  const year = document.querySelector("[data-year]");
 
-if (menuToggle && siteNav) {
-  menuToggle.addEventListener("click", () => {
-    const isOpen = siteNav.classList.toggle("is-open");
-    menuToggle.setAttribute("aria-expanded", String(isOpen));
-  });
-}
+  if (year) {
+    year.textContent = String(new Date().getFullYear());
+  }
 
-navLinks.forEach((link) => {
-  link.addEventListener("click", () => {
+  const closeNav = () => {
     if (!siteNav || !menuToggle) return;
-    if (window.matchMedia("(max-width: 720px)").matches) {
-      siteNav.classList.remove("is-open");
-      menuToggle.setAttribute("aria-expanded", "false");
+    siteNav.classList.remove("is-open");
+    menuToggle.setAttribute("aria-expanded", "false");
+  };
+
+  if (menuToggle && siteNav) {
+    menuToggle.addEventListener("click", () => {
+      const isOpen = siteNav.classList.toggle("is-open");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+  }
+
+  navLinks.forEach((link) => link.addEventListener("click", closeNav));
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeNav();
     }
   });
 });
-
-const year = document.querySelector("[data-year]");
-if (year) {
-  year.textContent = String(new Date().getFullYear());
-}
